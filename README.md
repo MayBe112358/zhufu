@@ -1,10 +1,11 @@
 # 祝福集
 
-写给不同的人的祝福页，每个目录是一张独立的单文件网页，互不依赖。
+写给不同的人的祝福页，每个目录是一张独立的网页，互不依赖。
 
 | 目录 | 内容 |
 | --- | --- |
 | `christmas-2025/` | 2025 年的圣诞树：摄像头手势控制的粒子圣诞树 |
+| `dongzhi-2026/` | 2026 年冬至《给你留了一盘》：起雾的窗上写着名字和祝福，擦开是一盘热饺子。`?to=小满&from=阿远&msg=早点回家` 可写给任何人 |
 | `xiaochengzi-61/` | 小橙子 · 六一儿童节快乐 |
 | `birthday-jiayao/` | 致嘉瑶 · 生日快乐 |
 | `birthday-wang-guanlin/` | 致汪冠霖 · 生日快乐 |
@@ -20,3 +21,4 @@
 
 - `xiaochengzi-61/` 来自原仓库 `xiaochengzi-61`
 - `birthday-jiayao/`、`birthday-wang-guanlin/` 来自原仓库 `shengri-zhufu`（根页面与 `wang-guanlin/`）
+- `dongzhi-2026/` 的画面为自制三维渲染；笔顺数据来自 Make Me a Hanzi（Arphic Public License），字体为霞鹜文楷子集（SIL OFL 1.1），许可全文都在目录内

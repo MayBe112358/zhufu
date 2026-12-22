@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>给你留了一盘</title>
+    <meta name="description" content="冬至夜，有人在起雾的窗上给你写了字，屋里还留着一盘热饺子。" />
+    <meta name="theme-color" content="#0a1220" />
+    <link rel="stylesheet" href="font.css" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <!-- 笔顺数据：Make Me a Hanzi（Arphic Public License，见 ARPHICPL.TXT）；字体：霞鹜文楷（SIL OFL 1.1） -->
+  <body>
+    <canvas id="view" aria-hidden="true"></canvas>
+    <p id="read" class="sr" aria-live="polite"></p>
+
+    <section id="cold">
+      <h1 id="cold-line">外面冷，有人给你留了灯</h1>
+      <button id="lamp" type="button">开灯</button>
+    </section>
+
+    <p id="hint">用手把雾擦开</p>
+
+    <section id="warm">
+      <h2 id="wish"></h2>
+      <p id="words"></p>
+      <p id="sign"></p>
+      <div class="act">
+        <button id="write" type="button">我也写一扇</button>
+        <button id="again" type="button" class="quiet">再看一遍</button>
+      </div>
+    </section>
+
+    <section id="mine">
+      <div class="act">
+        <button id="save" type="button">存成图片</button>
+        <button id="copy" type="button">复制链接</button>
+        <button id="edit" type="button" class="quiet">改一改</button>
+      </div>
+    </section>
+
+    <button id="sound" type="button" class="quiet">静音</button>
+
+    <dialog id="pen">
+      <form id="pen-form" method="dialog">
+        <label>写给<input id="to" maxlength="6" autocomplete="off" placeholder="妈" /></label>
+        <label
+          >想说的<textarea
+            id="msg"
+            maxlength="24"
+            rows="2"
+            placeholder="天冷了，快回来吃饺子"
+          ></textarea>
+        </label>
+        <label>我是<input id="from" maxlength="6" autocomplete="off" /></label>
+        <div class="act">
+          <button type="submit">写到窗上</button>
+          <button type="button" class="quiet" data-close>不写了</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="photo">
+      <img id="shot" alt="写好字的窗" />
+      <p>手机长按图片，电脑右键图片，就能保存</p>
+      <div class="act">
+        <a id="down" class="btn" download="冬至快乐.jpg">下载图片</a>
+        <button type="button" class="quiet" data-close>关上</button>
+      </div>
+    </dialog>
+    <p id="toast" role="status"></p>
+  </body>
+</html>

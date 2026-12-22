@@ -1,0 +1,274 @@
+:root {
+  --cream: #fff1da;
+  --ink: #33170f;
+  --red: #b3261e;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #0a1220;
+  color: var(--cream);
+  font-family: 'Xiao Kai', 'Kaiti SC', KaiTi, STKaiti, serif;
+  -webkit-tap-highlight-color: transparent;
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 18px;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+button:hover,
+.btn:hover {
+  background: #fff;
+}
+.quiet,
+.quiet:hover {
+  padding: 0 12px;
+  background: none;
+  color: inherit;
+}
+.quiet:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+:focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+.act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+section,
+#hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 0 20px;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.7s,
+    visibility 0s 0.7s;
+}
+.cold #cold,
+.wipe #hint,
+.warm #warm,
+.mine #mine {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.4s;
+}
+.warm #warm {
+  transition-delay: 1.2s;
+}
+section button {
+  pointer-events: auto;
+}
+#cold {
+  top: 38%;
+}
+#cold h1 {
+  margin: 0 0 34px;
+  font-size: clamp(24px, 4.4vh, 38px);
+  font-weight: 400;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+#hint {
+  bottom: max(4.5vh, env(safe-area-inset-bottom) + 16px);
+  font-size: 19px;
+  text-shadow: 0 1px 10px rgb(40 10 0 / 0.8);
+}
+#warm,
+#mine {
+  bottom: max(4vh, env(safe-area-inset-bottom) + 16px);
+}
+#warm {
+  text-shadow: 0 1px 14px rgb(50 6 0 / 0.75);
+}
+#warm::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -90px 0 -100px;
+  background: linear-gradient(transparent, rgb(40 6 3 / 0.62) 60%);
+}
+#warm h2 {
+  margin: 0;
+  font-size: clamp(27px, 4.4vh, 38px);
+  font-weight: 400;
+}
+#warm p {
+  margin: 6px 0 0;
+  font-size: 19px;
+}
+#warm .act {
+  margin-top: 16px;
+}
+#warm button {
+  text-shadow: none;
+}
+#sound {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: 10px;
+  font-size: 16px;
+  text-shadow: 0 1px 8px rgb(40 10 0 / 0.7);
+}
+.cold #sound,
+.load #sound {
+  visibility: hidden;
+}
+
+dialog {
+  width: min(410px, 90vw);
+  max-height: 92vh;
+  padding: 30px 28px 24px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff4e0;
+  color: var(--ink);
+  box-shadow: 0 24px 70px rgb(30 5 0 / 0.5);
+}
+dialog::backdrop {
+  background: rgb(30 8 4 / 0.45);
+}
+dialog button[type='submit'],
+dialog .btn {
+  background: var(--red);
+  color: #fff4e0;
+}
+dialog :focus-visible {
+  outline-color: var(--red);
+}
+label {
+  display: grid;
+  grid-template-columns: 3.6em 1fr;
+  align-items: baseline;
+  margin-bottom: 16px;
+  font-size: 18px;
+}
+input,
+textarea {
+  width: 100%;
+  padding: 8px 2px;
+  border: 0;
+  border-bottom: 1px solid #a2745c;
+  border-radius: 0;
+  background: none;
+  font-size: 20px;
+  line-height: 1.45;
+  resize: none;
+}
+input:focus,
+textarea:focus {
+  outline: 0;
+  border-bottom: 2px solid var(--red);
+  padding-bottom: 7px;
+}
+::placeholder {
+  color: #8d6a57;
+  opacity: 1;
+}
+#photo {
+  text-align: center;
+}
+#photo img {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  margin: 0 auto;
+  border-radius: 6px;
+}
+#photo p {
+  margin: 14px 0;
+}
+#toast {
+  position: fixed;
+  top: 8vh;
+  left: 50%;
+  translate: -50%;
+  width: max-content;
+  max-width: 90vw;
+  margin: 0;
+  padding: 11px 22px;
+  border-radius: 22px;
+  background: var(--cream);
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+#toast.on {
+  opacity: 1;
+}
+
+/* 横屏：祝福写在灯笼下的暗墙上，别挡着饺子 */
+@media (min-aspect-ratio: 85/100) {
+  #warm {
+    top: 9vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #warm::before {
+    inset: -9vh 0 auto;
+    height: 46vh;
+    background: linear-gradient(rgb(40 12 3 / 0.5) 40%, transparent);
+  }
+  #warm h2 {
+    font-size: clamp(28px, 6vh, 52px);
+  }
+  #warm p {
+    font-size: clamp(17px, 2.9vh, 24px);
+  }
+  #warm .act {
+    margin-top: auto;
+  }
+}
