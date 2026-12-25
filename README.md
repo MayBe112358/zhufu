@@ -23,3 +23,18 @@
 - `xiaochengzi-61/` 来自原仓库 `xiaochengzi-61`
 - `birthday-jiayao/`、`birthday-wang-guanlin/` 来自原仓库 `shengri-zhufu`（根页面与 `wang-guanlin/`）
 - `dongzhi-2026/` 的画面为自制三维渲染；笔顺数据来自 Make Me a Hanzi（Arphic Public License），字体为霞鹜文楷子集（SIL OFL 1.1），许可全文都在目录内
+
+## 给 2026 圣诞树挂照片
+
+把照片放进 `christmas-2026/photos/`，再在同一目录写一个 `photos.json` 列出它们（最多 16 张，`caption` 可省略）：
+
+```json
+[
+  { "src": "1.jpg", "caption": "第一场雪" },
+  { "src": "2.jpg" }
+]
+```
+
+照片会做成拍立得挂在树上，散作星河时放大并绕着旋转，轻点可看大图。
+页面上的「挂照片」按钮只把照片挂在当前这台设备上看，不会上传，刷新后消失。
+仓库是公开的，放进 `photos/` 的照片任何人都能看到。
