@@ -104,7 +104,11 @@
     box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6); transform: rotate(-1.5deg);
   }
   #lightbox img { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; }
-  #lightbox figcaption { min-height: 1.2em; padding: 12px 4px 16px; text-align: center; color: #3e3024; font-family: var(--font-body); }
+  #lightbox figcaption { padding: 12px 8px 16px; text-align: center; color: #3e3024; font-family: var(--font-body); }
+  #lightbox figcaption p { margin: 0; overflow-wrap: anywhere; }
+  #lb-cap { font-size: 16px; line-height: 1.7; }
+  #lb-name { margin-top: 6px !important; font-size: 13px; letter-spacing: 0.15em; color: #8a6a3e; }
+  #lb-cap:empty, #lb-name:empty { display: none; }
   @keyframes lb-fade { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { #lightbox { animation: none; } }
   #fallback { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--snow-dim); }
@@ -122,7 +126,7 @@
   <p class="wish" id="wish-line" aria-live="polite"></p>
 </div>
 
-<div id="lightbox" hidden><figure><img id="lb-img" alt="树上挂着的照片"><figcaption id="lb-cap"></figcaption></figure></div>
+<div id="lightbox" hidden><figure><img id="lb-img" alt="树上挂着的照片"><figcaption><p id="lb-cap"></p><p id="lb-name"></p></figcaption></figure></div>
 
 <div class="layer dock">
   <p class="hint" id="hint">拖动旋转 · 轻点夜空放烟花 · 长按散作星河</p>
@@ -553,10 +557,10 @@
 
   // ---------- 照片：拍立得挂在树枝上，散作星河时放大并绕着旋转 ----------
   // 单独一个场景，叠在辉光之后渲染，照片不会被辉光冲白
-  var photoScene = new THREE.Scene(), photos = [], MAXP = 16, TC = Math.cos(0.55), TS = Math.sin(0.55);
+  var photoScene = new THREE.Scene(), photos = [], MAXP = 24, TC = Math.cos(0.55), TS = Math.sin(0.55);
   var cardGeo = new THREE.PlaneGeometry(0.86, 1.0);
   cardGeo.translate(0, -0.5, 0);                  // 原点在卡片顶边：挂绳的位置
-  function cardTexture(img, caption) {
+  function cardTexture(img, label) {
     var W = 512, H = 596, P = 26, S = W - P * 2;
     var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     var g = cv.getContext('2d');
@@ -566,10 +570,10 @@
     var gr = g.createRadialGradient(W / 2, P + S / 2, S * 0.38, W / 2, P + S / 2, S * 0.78);
     gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(30,15,0,0.28)');
     g.fillStyle = gr; g.fillRect(P, P, S, S);
-    if (caption) {
-      g.fillStyle = '#4a3a2a'; g.font = '34px "Noto Serif SC", "Songti SC", "SimSun", serif';
+    if (label) {                                    // 相纸底边写名字（没有名字就写配文开头）
+      g.fillStyle = '#4a3a2a'; g.font = '36px "Noto Serif SC", "Songti SC", "SimSun", serif';
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(caption.slice(0, 14), W / 2, P + S + (H - P - S) / 2, S);
+      g.fillText(label.length > 12 ? label.slice(0, 11) + '…' : label, W / 2, P + S + (H - P - S) / 2, S);
     }
     g.fillStyle = '#c9a25a'; g.fillRect(W / 2 - 24, 0, 48, 16);   // 顶上的小金夹子
     var tex = new THREE.CanvasTexture(cv);
@@ -578,33 +582,33 @@
   }
   var dummy = new THREE.Object3D(), outward = new THREE.Vector3();
   function layoutPhotos() {
-    var n = photos.length;
-    for (var i = 0; i < n; i++) {
-      var ph = photos[i], tt = 0.13 + 0.6 * ((i * 0.618034 + 0.31) % 1), an = i * 2.39996 + 0.6;
+    var n = photos.length, fit = Math.min(1, Math.sqrt(10 / n));   // 照片多时整体缩小一些
+    for (var i = 0; i < n; i++) {                                   // 自下而上的螺旋，相邻两张错开 137.5°
+      var ph = photos[i], tt = 0.08 + 0.7 * (1 - (i + 0.5) / n), an = i * 2.39996 + 0.6;
       var rr2 = envelope(tt) * 0.96 + 0.1, yy = Y0 + tt * TH - 0.3 * (1 - tt) + 0.15;
       outward.set(Math.cos(an), 0, Math.sin(an));
       ph.target.set(outward.x * rr2, yy, outward.z * rr2);
       dummy.position.copy(ph.target); dummy.lookAt(ph.target.x + outward.x, yy + 0.1, ph.target.z + outward.z);
       ph.targetQ.copy(dummy.quaternion);
       ph.anchorT.copy(ph.target).addScaledVector(outward, -0.35); ph.anchorT.y += 0.5;
-      ph.treeS = 1.3 - 0.7 * tt; ph.stag = tt;
-      ph.baseT = i / n * 6.283; ph.R = 7 + (i % 3) * 0.9;
+      ph.treeS = (1.3 - 0.7 * tt) * (0.55 + 0.45 * fit); ph.stag = tt;
+      ph.baseT = i / n * 6.283; ph.R = 6.4 + (i % 3) * 1.5; ph.galS = 1.9 * Math.min(1, Math.sqrt(12 / n));
       if (!ph.placed) { ph.placed = true; ph.treePos.copy(ph.target); ph.treeQ.copy(ph.targetQ); ph.anchor.copy(ph.anchorT); ph.base = ph.baseT; }
     }
   }
-  function addPhoto(src, caption) {
+  function addPhoto(src, caption, name) {
     if (photos.length >= MAXP) return;
     var img = new Image();
     img.onload = function () {
       if (photos.length >= MAXP) return;
-      var mesh = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ map: cardTexture(img, caption), color: 0xebe5da }));
+      var mesh = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ map: cardTexture(img, name || caption), color: 0xebe5da }));
       var lineGeo = new THREE.BufferGeometry();
       lineGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
       var line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xd9b46a, transparent: true, opacity: 0 }));
       mesh.frustumCulled = line.frustumCulled = false;
       mesh.scale.setScalar(0.001);
       photoScene.add(line); photoScene.add(mesh);
-      var ph = { mesh: mesh, line: line, src: src, caption: caption || '', pop: 0, placed: false,
+      var ph = { mesh: mesh, line: line, src: src, caption: caption || '', name: name || '', pop: 0, placed: false,
         target: new THREE.Vector3(), treePos: new THREE.Vector3(), targetQ: new THREE.Quaternion(), treeQ: new THREE.Quaternion(),
         anchorT: new THREE.Vector3(), anchor: new THREE.Vector3() };
       mesh.userData.photo = ph;
@@ -626,13 +630,13 @@
       ph.pop = Math.min(1, ph.pop + dt * 1.2);
       var kr = Math.min(1, Math.max(0, mixNow * 1.6 - ph.stag * 0.6)), k = kr * kr * (3 - 2 * kr);
       var th = ph.base + elapsed * (reduceMotion ? 0.05 : 0.22);
-      var gx = Math.cos(th) * ph.R, gz = Math.sin(th) * ph.R, gy = 6.1 + 0.5 * Math.sin(th * 2 + i) - 5.2;
+      var gx = Math.cos(th) * ph.R, gz = Math.sin(th) * ph.R, gy = 6.1 + 0.9 * Math.sin(th * 2 + i * 1.3) - 5.2;
       ringP.set(gx, 5.2 + gy * TC - gz * TS, gy * TS + gz * TC);
       ph.mesh.position.lerpVectors(ringP, ph.treePos, k);
       swingQ.setFromAxisAngle(zAxis, reduceMotion ? 0 : Math.sin(elapsed * 1.3 + i * 1.7) * 0.06);
       ph.mesh.quaternion.copy(ph.treeQ).multiply(swingQ).slerp(qCam, 1 - k);
       var pe = 1 - Math.pow(1 - ph.pop, 3);
-      ph.mesh.scale.setScalar(Math.max(0.001, (1.9 + (ph.treeS - 1.9) * k) * pe));
+      ph.mesh.scale.setScalar(Math.max(0.001, (ph.galS + (ph.treeS - ph.galS) * k) * pe));
       var lp = ph.line.geometry.attributes.position.array;
       lp[0] = ph.mesh.position.x; lp[1] = ph.mesh.position.y; lp[2] = ph.mesh.position.z;
       lp[3] = ph.anchor.x; lp[4] = ph.anchor.y; lp[5] = ph.anchor.z;
@@ -645,21 +649,22 @@
   if (window.fetch) {
     fetch('photos/photos.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
       (list || []).forEach(function (p) {
-        if (typeof p === 'string') addPhoto('photos/' + p, '');
-        else if (p && p.src) addPhoto('photos/' + p.src, p.caption || '');
+        if (typeof p === 'string') addPhoto('photos/' + p, '', '');
+        else if (p && p.src) addPhoto('photos/' + p.src, p.caption || '', p.name || '');
       });
     }).catch(function () {});
   }
   var photoInput = document.getElementById('photo-input');
   document.getElementById('btn-photo').addEventListener('click', function () { photoInput.click(); });
   photoInput.addEventListener('change', function () {
-    Array.prototype.forEach.call(photoInput.files, function (f) { if (/^image\//.test(f.type)) addPhoto(URL.createObjectURL(f), ''); });
+    Array.prototype.forEach.call(photoInput.files, function (f) { if (/^image\//.test(f.type)) addPhoto(URL.createObjectURL(f), '', ''); });
     photoInput.value = '';
   });
   var lightbox = document.getElementById('lightbox');
   function openPhoto(ph) {
     document.getElementById('lb-img').src = ph.src;
     document.getElementById('lb-cap').textContent = ph.caption;
+    document.getElementById('lb-name').textContent = ph.name ? '— ' + ph.name : '';
     lightbox.hidden = false;
   }
   lightbox.addEventListener('click', function () { lightbox.hidden = true; });
